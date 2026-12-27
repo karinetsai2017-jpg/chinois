@@ -1,130 +1,141 @@
-<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le métro des 110 mots</title>
+<style>
+:root{color-scheme:light dark;--bg:#eaf4f1;--card:#fff;--ink:#14324a;--line:#0070bd;--red:#e3002c;--ok:#008659;--star:#f5a800}
+@media(prefers-color-scheme:dark){:root{--bg:#0f222e;--card:#1a3344;--ink:#eef6f8;--line:#4cb4f5}}
+body{margin:0 auto;max-width:620px;padding:16px;background:var(--bg);color:var(--ink);font:18px system-ui,sans-serif;text-align:center}
+h1{font-size:28px;margin:8px}
+button{font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px 16px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.zh{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:52px;line-height:1.2}
+.map{display:flex;flex-direction:column;border-left:10px solid var(--line);margin-left:14px;gap:10px;text-align:left}
+.map button{margin-left:-24px;display:flex;gap:12px;align-items:center}
+.pic{height:230px;width:100%;object-fit:cover;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:100px;background:var(--card)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{padding:6px;min-height:80px}.grid .pic{height:140px;font-size:70px}
+.grid .zh{font-size:36px}
+.ok{background:var(--ok)!important;color:#fff}.no{background:var(--red)!important;color:#fff}
+canvas{border:3px dashed var(--line);border-radius:12px;background:var(--card);touch-action:none;max-width:100%}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+</style></head><body><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js"></script>
 <script>
-// mot : nom du fichier photo sur Wikimedia Commons
-const FILES={
-'飯':'Lurou_fan(Taiwanese_cuisine).jpg',
-'蛋':'Taiwanese egg crêpe danbing with corn.jpg',
-'計程車':'Taipei Taiwan Taxi-waiting-at-ChengDu-Road-01.jpg',
-'機車':'Scooters waiting on Guanqian Road, Taipei City 20070515.jpg',
-'腳踏車':'YouBike_kiosk_at_Taipei_Bus_Station_20170728.jpg',
-'火車':'TRA_EMU900_running_a_local_train_service_on_the_Western_Line.jpg',
-'飛機':'20240107_Boeing_787-10_of_EVA_Air_(B-17813)_at_SHA_01.jpg',
-'醫院':'Taipei_Taiwan_National-Taiwan-University-Hospital-05.jpg',
-'狗':'Dog_With_Yellow_Rapeseed_(242833099).jpeg',
-'鳥':'Taiwan_blue_magpie_(Urocissa_caerulea)_Xindian.jpg',
-'熊貓':'Taiwan_pandas_after_earthquake.JPG',
-'山':'Alishan,_Part_IV_-_Alishan5348.jpg',
-'海':'Maobitou_Cape_01.jpg',
-'台北':'Traffic near Taipei Main Station.jpg'
-};
-DATA.push({t:'🏮 Découvrir Taïwan',w:`台灣|ㄊㄞˊ ㄨㄢ|Táiwān|Taïwan|Taiwan|🇹🇼;夜市|ㄧㄝˋ ㄕˋ|yèshì|marché de nuit|Shilin Night Market|🏮;高鐵|ㄍㄠ ㄊㄧㄝˇ|gāotiě|train à grande vitesse|Taiwan High Speed Rail|🚄;天燈|ㄊㄧㄢ ㄉㄥ|tiāndēng|lanterne céleste|Sky lantern|🎈;廟|ㄇㄧㄠˋ|miào|temple|Longshan Temple (Taipei)|🛕;鳳梨酥|ㄈㄥˋ ㄌㄧˊ ㄙㄨ|fènglísū|gâteau à l’ananas|Pineapple cake|🍍;日月潭|ㄖˋ ㄩㄝˋ ㄊㄢˊ|Rìyuètán|lac Sun Moon|Sun Moon Lake|🏞️;九份|ㄐㄧㄡˇ ㄈㄣˋ|Jiǔfèn|Jiufen|Jiufen|⛩️;台北|ㄊㄞˊ ㄅㄟˇ|Táiběi|Taipei|Taipei|🏙️;太魯閣|ㄊㄞˋ ㄌㄨˇ ㄍㄜˊ|Tàilǔgé|gorges de Taroko|Taroko National Park|🪨`.split(';').map(x=>{const[z,b,p,f,a,e]=x.split('|');return{z,b,p,f,a,e}})});
+// mot | zhuyin | pinyin | français | article Wikipédia (photo) | secours
+const DATA=[
+["🏠 La famille","爸爸|ㄅㄚˋ ㄅㄚ˙|bàba|papa|Father|👨;媽媽|ㄇㄚ ㄇㄚ˙|māma|maman|Mother|👩;哥哥|ㄍㄜ ㄍㄜ˙|gēge|grand frère|Brother|👦;姊姊|ㄐㄧㄝˇ ㄐㄧㄝ˙|jiějie|grande sœur|Sister|👧;弟弟|ㄉㄧˋ ㄉㄧ˙|dìdi|petit frère|Boy|👦;妹妹|ㄇㄟˋ ㄇㄟ˙|mèimei|petite sœur|Girl|👧;爺爺|ㄧㄝˊ ㄧㄝ˙|yéye|grand-père paternel|Grandparent|👴;奶奶|ㄋㄞˇ ㄋㄞ˙|nǎinai|grand-mère paternelle|Grandmother|👵;寶寶|ㄅㄠˇ ㄅㄠ˙|bǎobao|bébé|Infant|👶;朋友|ㄆㄥˊ ㄧㄡˇ|péngyǒu|ami|Friendship|🤝"],
+["🍚 À table","飯|ㄈㄢˋ|fàn|riz cuit|Cooked rice|🍚;麵|ㄇㄧㄢˋ|miàn|nouilles|Noodle|🍜;麵包|ㄇㄧㄢˋ ㄅㄠ|miànbāo|pain|Bread|🍞;蛋|ㄉㄢˋ|dàn|œuf|Egg as food|🥚;肉|ㄖㄡˋ|ròu|viande|Meat|🥩;魚|ㄩˊ|yú|poisson|Fish|🐟;青菜|ㄑㄧㄥ ㄘㄞˋ|qīngcài|légumes verts|Leaf vegetable|🥬;湯|ㄊㄤ|tāng|soupe|Soup|🍲;水餃|ㄕㄨㄟˇ ㄐㄧㄠˇ|shuǐjiǎo|raviolis|Jiaozi|🥟;便當|ㄅㄧㄢˋ ㄉㄤ|biàndāng|boîte-repas|Bento|🍱"],
+["🍍 Fruits et boissons","水|ㄕㄨㄟˇ|shuǐ|eau|Drinking water|💧;茶|ㄔㄚˊ|chá|thé|Tea|🍵;牛奶|ㄋㄧㄡˊ ㄋㄞˇ|niúnǎi|lait|Milk|🥛;果汁|ㄍㄨㄛˇ ㄓ|guǒzhī|jus de fruit|Juice|🧃;珍珠奶茶|ㄓㄣ ㄓㄨ ㄋㄞˇ ㄔㄚˊ|zhēnzhū nǎichá|thé aux perles|Bubble tea|🧋;蘋果|ㄆㄧㄥˊ ㄍㄨㄛˇ|píngguǒ|pomme|Apple|🍎;香蕉|ㄒㄧㄤ ㄐㄧㄠ|xiāngjiāo|banane|Banana|🍌;西瓜|ㄒㄧ ㄍㄨㄚ|xīguā|pastèque|Watermelon|🍉;鳳梨|ㄈㄥˋ ㄌㄧˊ|fènglí|ananas|Pineapple|🍍;番茄|ㄈㄢ ㄑㄧㄝˊ|fānqié|tomate|Tomato|🍅"],
+["🛏️ La maison","家|ㄐㄧㄚ|jiā|maison|House|🏠;門|ㄇㄣˊ|mén|porte|Door|🚪;窗戶|ㄔㄨㄤ ㄏㄨˋ|chuānghù|fenêtre|Window|🪟;桌子|ㄓㄨㄛ ㄗ˙|zhuōzi|table|Table (furniture)|🪵;椅子|ㄧˇ ㄗ˙|yǐzi|chaise|Chair|🪑;床|ㄔㄨㄤˊ|chuáng|lit|Bed|🛏️;冰箱|ㄅㄧㄥ ㄒㄧㄤ|bīngxiāng|réfrigérateur|Refrigerator|🧊;電視|ㄉㄧㄢˋ ㄕˋ|diànshì|télévision|Television set|📺;冷氣|ㄌㄥˇ ㄑㄧˋ|lěngqì|climatiseur|Air conditioning|❄️;廁所|ㄘㄜˋ ㄙㄨㄛˇ|cèsuǒ|toilettes|Toilet|🚽"],
+["✏️ L’école","學校|ㄒㄩㄝˊ ㄒㄧㄠˋ|xuéxiào|école|School|🏫;老師|ㄌㄠˇ ㄕ|lǎoshī|professeur|Teacher|🧑‍🏫;學生|ㄒㄩㄝˊ ㄕㄥ|xuéshēng|élève|Student|🧑‍🎓;書|ㄕㄨ|shū|livre|Book|📖;書包|ㄕㄨ ㄅㄠ|shūbāo|cartable|Backpack|🎒;鉛筆|ㄑㄧㄢ ㄅㄧˇ|qiānbǐ|crayon|Pencil|✏️;原子筆|ㄩㄢˊ ㄗˇ ㄅㄧˇ|yuánzǐbǐ|stylo à bille|Ballpoint pen|🖊️;橡皮擦|ㄒㄧㄤˋ ㄆㄧˊ ㄘㄚ|xiàngpícā|gomme|Eraser|🧽;紙|ㄓˇ|zhǐ|papier|Paper|📄;電腦|ㄉㄧㄢˋ ㄋㄠˇ|diànnǎo|ordinateur|Personal computer|💻"],
+["🚇 En ville","捷運|ㄐㄧㄝˊ ㄩㄣˋ|jiéyùn|métro|Taipei Metro|🚇;公車|ㄍㄨㄥ ㄔㄜ|gōngchē|bus|Bus|🚌;計程車|ㄐㄧˋ ㄔㄥˊ ㄔㄜ|jìchéngchē|taxi|Taxi|🚕;汽車|ㄑㄧˋ ㄔㄜ|qìchē|voiture|Car|🚗;機車|ㄐㄧ ㄔㄜ|jīchē|scooter|Scooter (motorcycle)|🛵;腳踏車|ㄐㄧㄠˇ ㄊㄚˋ ㄔㄜ|jiǎotàchē|vélo|Bicycle|🚲;火車|ㄏㄨㄛˇ ㄔㄜ|huǒchē|train|Train|🚆;飛機|ㄈㄟ ㄐㄧ|fēijī|avion|Airplane|✈️;便利商店|ㄅㄧㄢˋ ㄌㄧˋ ㄕㄤ ㄉㄧㄢˋ|biànlì shāngdiàn|supérette|Convenience store|🏪;醫院|ㄧ ㄩㄢˋ|yīyuàn|hôpital|Hospital|🏥"],
+["🐶 Animaux et nature","狗|ㄍㄡˇ|gǒu|chien|Dog|🐶;貓|ㄇㄠ|māo|chat|Cat|🐱;鳥|ㄋㄧㄠˇ|niǎo|oiseau|Bird|🐦;熊貓|ㄒㄩㄥˊ ㄇㄠ|xióngmāo|panda|Giant panda|🐼;花|ㄏㄨㄚ|huā|fleur|Flower|🌸;樹|ㄕㄨˋ|shù|arbre|Tree|🌳;山|ㄕㄢ|shān|montagne|Mountain|⛰️;海|ㄏㄞˇ|hǎi|mer|Sea|🌊;太陽|ㄊㄞˋ ㄧㄤˊ|tàiyáng|soleil|Sun|☀️;月亮|ㄩㄝˋ ㄌㄧㄤˋ|yuèliàng|lune|Moon|🌙"],
+["👕 Corps et affaires","眼睛|ㄧㄢˇ ㄐㄧㄥ|yǎnjīng|yeux|Human eye|👁️;耳朵|ㄦˇ ㄉㄨㄛ˙|ěrduo|oreille|Ear|👂;嘴巴|ㄗㄨㄟˇ ㄅㄚ˙|zuǐba|bouche|Human mouth|👄;手|ㄕㄡˇ|shǒu|main|Hand|✋;腳|ㄐㄧㄠˇ|jiǎo|pied|Foot|🦶;衣服|ㄧ ㄈㄨˊ|yīfú|vêtements|Clothing|👕;鞋子|ㄒㄧㄝˊ ㄗ˙|xiézi|chaussures|Shoe|👟;帽子|ㄇㄠˋ ㄗ˙|màozi|chapeau|Hat|🧢;雨傘|ㄩˇ ㄙㄢˇ|yǔsǎn|parapluie|Umbrella|☂️;手機|ㄕㄡˇ ㄐㄧ|shǒujī|portable|Smartphone|📱"],
+["🏃 Les actions","吃|ㄔ|chī|manger|Eating|😋;喝|ㄏㄜ|hē|boire|Drinking|🥤;睡覺|ㄕㄨㄟˋ ㄐㄧㄠˋ|shuìjiào|dormir|Sleep|😴;走路|ㄗㄡˇ ㄌㄨˋ|zǒulù|marcher|Walking|🚶;跑步|ㄆㄠˇ ㄅㄨˋ|pǎobù|courir|Running|🏃;游泳|ㄧㄡˊ ㄩㄥˇ|yóuyǒng|nager|Swimming|🏊;看書|ㄎㄢˋ ㄕㄨ|kànshū|lire|Reading|📖;寫字|ㄒㄧㄝˇ ㄗˋ|xiězì|écrire|Handwriting|✍️;唱歌|ㄔㄤˋ ㄍㄜ|chànggē|chanter|Singing|🎤;買東西|ㄇㄞˇ ㄉㄨㄥ ㄒㄧ˙|mǎi dōngxī|faire des achats|Shopping|🛍️"],
+["💯 Petits mots utiles","大|ㄉㄚˋ|dà|grand|Elephant|🐘;小|ㄒㄧㄠˇ|xiǎo|petit|Mouse|🐭;熱|ㄖㄜˋ|rè|chaud|Fire|🔥;冷|ㄌㄥˇ|lěng|froid|Snow|🥶;雨|ㄩˇ|yǔ|pluie|Rain|🌧️;錢|ㄑㄧㄢˊ|qián|argent|Money|💰;時鐘|ㄕˊ ㄓㄨㄥ|shízhōng|horloge|Clock|🕒;生日|ㄕㄥ ㄖˋ|shēngrì|anniversaire|Birthday cake|🎂;開心|ㄎㄞ ㄒㄧㄣ|kāixīn|content|Smile|😄;謝謝|ㄒㄧㄝˋ ㄒㄧㄝ˙|xièxie|merci|Gratitude|🙏"],
+["🇹🇼 Découvre Taïwan","台北101|ㄊㄞˊ ㄅㄟˇ ㄧ ㄌㄧㄥˊ ㄧ|Táiběi yī líng yī|la tour Taipei 101|Taipei 101|🏙️;夜市|ㄧㄝˋ ㄕˋ|yèshì|marché de nuit|Shilin Night Market|🏮;小籠包|ㄒㄧㄠˇ ㄌㄨㄥˊ ㄅㄠ|xiǎolóngbāo|petits pains vapeur à la soupe|Xiaolongbao|🥟;滷肉飯|ㄌㄨˇ ㄖㄡˋ ㄈㄢˋ|lǔròufàn|riz au porc mijoté|Minced pork rice|🍛;日月潭|ㄖˋ ㄩㄝˋ ㄊㄢˊ|Rìyuè Tán|lac du Soleil et de la Lune|Sun Moon Lake|🏞️;阿里山|ㄚ ㄌㄧˇ ㄕㄢ|Ālǐ Shān|le mont Ali|Alishan National Scenic Area|⛰️;廟|ㄇㄧㄠˋ|miào|temple|Bangka Lungshan Temple|🛕;天燈|ㄊㄧㄢ ㄉㄥ|tiāndēng|lanterne céleste|Sky lantern|🏮;黑熊|ㄏㄟ ㄒㄩㄥˊ|hēixióng|ours noir de Taïwan|Formosan black bear|🐻;原住民|ㄩㄢˊ ㄓㄨˋ ㄇㄧㄣˊ|yuánzhùmín|peuples autochtones|Taiwanese indigenous peoples|🧑"]
+].map(([t,s])=>({t,w:s.split(';').map(x=>{const[z,b,p,f,a,e]=x.split('|');return{z,b,p,f,a,e}})}));
 
-const css=document.createElement('style');
-css.textContent='.paper{width:260px;height:260px;margin:10px auto;border:3px solid #e3002c;border-radius:8px;touch-action:none;background:linear-gradient(#f3b6c0,#f3b6c0) center/1px 100% no-repeat,linear-gradient(#f3b6c0,#f3b6c0) center/100% 1px no-repeat,#fff}.menu{display:grid;gap:10px}.small{font-size:14px}';
-document.head.append(css);
-// Photo introuvable : on affiche une icône
-document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.className==='pic'){const d=document.createElement('div');d.className='pic';d.textContent='🖼️';t.replaceWith(d)}},true);
+const app=document.getElementById('app'),KEY='metro100';
+let save={s:[],aide:true};try{save=JSON.parse(localStorage.getItem(KEY))||save}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const mix=a=>[...a].sort(()=>Math.random()-.5);
+function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.8;const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+function el(tag,html,cls,fn){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;if(fn)e.onclick=fn;return e}
+const pic=w=>w.img?`<img class="pic" src="${w.img}" alt="">`:`<div class="pic">${w.e}</div>`;
+const help=w=>save.aide?`<div>${w.b}<br><i>${w.p}</i></div>`:'';
 
-const getPhotos=photos;
-photos=async function(words){
- await getPhotos(words);
- words.forEach(w=>{
-  if(FILES[w.z])w.img='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(FILES[w.z])+'?width=500';
-  try{w.img=localStorage.getItem('metroimg-'+w.z)||w.img}catch(e){}
- });
-};
-function slow(t){say([...t].join('，'))}
-function top2(i,label){
- app.innerHTML='';const b=el('div','','bar');
- b.append(el('button','← Station','',()=>menu(i)),el('span',label));app.append(b);
+async function photos(words){
+ try{
+  const q=new URLSearchParams({action:'query',format:'json',origin:'*',redirects:1,prop:'pageimages',piprop:'thumbnail',pithumbsize:500,pilimit:50,titles:words.map(w=>w.a).join('|')});
+  const d=(await(await fetch('https://en.wikipedia.org/w/api.php?'+q)).json()).query;
+  const moves={};[...(d.normalized||[]),...(d.redirects||[])].forEach(r=>moves[r.from]=r.to);
+  const found={};Object.values(d.pages).forEach(p=>{if(p.thumbnail)found[p.title]=p.thumbnail.source});
+  words.forEach(w=>{let t=w.a;for(let i=0;i<3&&moves[t];i++)t=moves[t];w.img=found[t]});
+ }catch(e){}
 }
-function ownPhoto(w,again){
- const f=el('input','');f.type='file';f.accept='image/*';f.style.display='none';
- f.onchange=()=>{if(!f.files[0])return;const m=new Image();m.onload=()=>{
-  const k=Math.min(1,500/Math.max(m.width,m.height)),c=document.createElement('canvas');
-  c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);
-  w.img=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(m.src);
-  try{localStorage.setItem('metroimg-'+w.z,w.img)}catch(e){alert('Mémoire pleine : photo non enregistrée.')}
-  again()};m.src=URL.createObjectURL(f.files[0])};
- const s=el('span','');s.append(f,el('button','📷 Ma photo','small',()=>f.click()));return s;
-}
-// steps = [[caractère, avecModèle], ...]
-function write(steps,done){
- const box=el('div','');app.append(box);let errors=0;
- const go=k=>{
-  if(k>=steps.length)return done(errors);
-  const[ch,model]=steps[k];box.innerHTML='';
-  const info=el('p',(model?'✏️ Repasse sur le modèle':'🧠 Écris sans modèle')+` (${k+1}/${steps.length})`),paper=el('div','','paper'),row=el('div','','row');
-  box.append(info,paper,row);let ended=false;
-  const next=m=>{if(ended||!box.isConnected)return;ended=true;errors+=m;info.textContent=m?`Bien ! Erreurs de trait : ${m}`:'🌟 Parfait !';setTimeout(()=>box.isConnected&&go(k+1),900)};
-  const fail=()=>{if(ended)return;paper.innerHTML=`<div class="zh" style="font-size:180px;color:#14324a">${ch}</div>`;info.textContent='Tracé indisponible : copie ce caractère sur une feuille.';row.innerHTML='';row.append(el('button','C’est écrit','',()=>next(0)))};
-  if(!window.HanziWriter)return fail();
-  const hw=HanziWriter.create(paper,ch,{width:260,height:260,padding:12,showCharacter:false,showOutline:model,strokeColor:'#14324a',outlineColor:'#cfdbe3',drawingColor:'#e3002c',drawingWidth:18,onLoadCharDataError:fail});
-  const quiz=()=>hw.quiz({showHintAfterMisses:model?1:2,onComplete:d=>next(d.totalMistakes)});
-  row.append(el('button','👁️ Voir l’ordre des traits','',()=>{
-   if(ended)return;if(!model)errors++;hw.cancelQuiz();
-   hw.animateCharacter({onComplete:()=>setTimeout(()=>{if(!ended&&box.isConnected){hw.hideCharacter();quiz()}},600)})}));
-  quiz();
- };
- go(0);
-}
-start=async function(i){
- app.innerHTML='<p>Chargement des photos…</p>';await photos(DATA[i].w);menu(i);
-};
-function menu(i){
- app.innerHTML='';const m=el('div','','menu'),d=save.d||{};
- m.append(el('button','1. ✏️ Apprendre et écrire','',()=>learn(i,0)),
-  el('button','2. 👂 Écouter et choisir le zhuyin','',()=>zhuyin(i,0,0,mix(DATA[i].w))),
-  el('button',`3. ✍️ Dictée ${d[i]!=null?`(record ${d[i]}/10)`:''}`,'',()=>dictee(i,0,0,mix(DATA[i].w))),
-  el('button','4. 🐉 Les défis photo (étoiles)','',()=>play(i,0,0,/hearts/.test(play.toString())?3:0,mix(DATA[i].w))),
-  el('button','← Carte','',()=>home()));
- app.append(el('h1',DATA[i].t),m);
-}
-learn=function(i,n){
- const w=DATA[i].w[n];top2(i,`${n+1}/10`);
- app.append(el('div',`${pic(w)}<div class="zh">${w.z}</div>${help(w)}<p>${w.f}</p>`));
- const r=el('div','','row'),next=()=>n<9?learn(i,n+1):menu(i);
- r.append(el('button','🔊 Écouter','',()=>say(w.z)),el('button','🐢 Lentement','',()=>slow(w.z)),el('button','Passer','',next),ownPhoto(w,()=>learn(i,n)));
- app.append(r);say(w.z);
- write([...w.z].flatMap(c=>[[c,true],[c,false]]),()=>{say(w.z);app.append(el('button',n<9?'Mot suivant →':'Terminer','',next))});
-};
-function zhuyin(i,n,score,list){
- const w=list[n];top2(i,`${n+1}/10 · ✅ ${score}`);
- const r=el('div','','row');r.append(el('button','🔊 Écouter','',()=>say(w.z)),el('button','🐢 Lentement','',()=>slow(w.z)));
- const g=el('div','','grid');let done=false,good;
- mix([w,...mix(DATA[i].w.filter(x=>x!==w)).slice(0,3)]).forEach(o=>{
-  const b=el('button',o.b,'',()=>{
-   if(done)return;done=true;const ok=o===w,s=score+(ok?1:0);
-   b.classList.add(ok?'ok':'no');good.classList.add('ok');say(w.z);
-   app.append(el('div',`${pic(w)}<div class="zh">${w.z}</div><p>${w.f}</p>`),el('button','Continuer','',()=>n<9?zhuyin(i,n+1,s,list):bilan(i,s,()=>zhuyin(i,0,0,mix(list)))))});
-  if(o===w)good=b;g.append(b)});
- app.append(el('h2','👂 Quel son entends-tu ?'),r,g);say(w.z);
-}
-function dictee(i,n,score,list){
- const w=list[n];top2(i,`${n+1}/10 · ✅ ${score}`);
- const r=el('div','','row'),hint=el('div','');
- r.append(el('button','🔊 Écouter','',()=>say(w.z)),el('button','🐢 Lentement','',()=>slow(w.z)),el('button','🖼️ Indice photo','',()=>{hint.innerHTML=pic(w)+w.f}));
- app.append(el('h2','✍️ Écoute, puis écris'),r,hint);say(w.z);
- write([...w.z].map(c=>[c,false]),e=>{
-  const ok=e<=[...w.z].length*2,s=score+(ok?1:0);say(w.z);
-  app.append(el('div',`${pic(w)}<div class="zh">${w.z}</div><p>${w.b} · ${w.f}</p><p>${ok?'🌟 Mot réussi !':'À revoir : tu y es presque.'}</p>`),el('button','Continuer','',()=>{
-   if(n<9)return dictee(i,n+1,s,list);
-   save.d=save.d||{};save.d[i]=Math.max(save.d[i]||0,s);keep();
-   bilan(i,s,()=>dictee(i,0,0,mix(list)))}))});
-}
-function bilan(i,s,again){
- top2(i,'Bilan');app.append(el('h1',s>7?'🎉 Bravo !':'💪 Continue !'),el('p',`${s} / 10`,'zh'),el('button','Recommencer','',again));
-}
-home=function(){
+function home(){
  const total=save.s.reduce((a,b)=>a+(b||0),0);
- app.innerHTML=`<h1>🚇 Le métro des ${DATA.length*10} mots</h1><p>⭐ ${total} / ${DATA.length*3}</p>`;
+ app.innerHTML=`<h1>🚇 Le métro des 110 mots</h1><p>⭐ ${total} / 90 × · Termine une station pour ouvrir la suivante.</p>`.replace('90 ×','90');
  app.append(el('button',save.aide?'Cacher zhuyin et pinyin':'Montrer zhuyin et pinyin','',()=>{save.aide=!save.aide;keep();home()}));
  const map=el('div','','map');map.style.marginTop='16px';
- DATA.forEach((l,i)=>{
-  const open=i===0||i===10||save.s[i-1];
-  const b=el('button',`<b>${i+1}</b><span>${l.t}<br>${'⭐'.repeat(save.s[i]||0)||(open?'À découvrir':'🔒')}${save.d&&save.d[i]!=null?` ✍️ ${save.d[i]}/10`:''}</span>`,'',()=>start(i));
-  b.disabled=!open;map.append(b)});
- app.append(map,el('p','Photos : Wikipédia et Wikimedia Commons','small'));
-};
+ DATA.forEach((l,i)=>{const b=el('button',`<b>${i+1}</b><span>${l.t}<br>${'⭐'.repeat(save.s[i]||0)||(i&&i<10&&!save.s[i-1]?'🔒':'À découvrir')}</span>`,'',()=>start(i));b.disabled=i>0&&i<10&&!save.s[i-1];map.append(b);if(!b.disabled){const a=el('button','✍️ Atelier d’écriture','',()=>workshop(i));a.style.marginLeft='26px';map.append(a)}});
+ app.append(map);
+ app.firstChild.nextSibling.textContent=`⭐ ${total} / 33. Termine une station pour ouvrir la suivante.`;
+}
+async function start(i){
+ app.innerHTML='<p>Chargement des photos…</p>';
+ await photos(DATA[i].w);learn(i,0);
+}
+function learn(i,n){
+ const w=DATA[i].w[n];app.innerHTML='';
+ app.append(el('div',`<button id="x">Carte</button><span>Découverte ${n+1}/10</span>`,'bar'),
+ el('div',`${pic(w)}<div class="zh">${w.z}</div>${help(w)}<p>${w.f}</p>`));
+ const box=writer(w,true);
+ const r=el('div','','row');
+ r.append(el('button','🔊 Écouter','',()=>say(w.z)),el('button','▶️ Ordre des traits','',box.show),el('button','✍️ Avec modèle','',box.trace),el('button','🧠 De mémoire','',()=>write(i,n)),el('button',n<9?'Mot suivant':'Passer aux défis','',()=>n<9?learn(i,n+1):play(i,0,0,0,mix(DATA[i].w))));
+ app.append(el('p','✏️ Écris trait par trait dans les cases :'),box.node,r);box.trace();
+ document.getElementById('x').onclick=home;say(w.z);
+}
+// Cases d'écriture : un caractère par case, vérifié trait par trait
+function writer(w,outline,done){
+ const node=el('div','','row');
+ if(!window.HanziWriter){node.textContent='Écriture indisponible : vérifie la connexion puis recharge la page.';return{node,show(){},trace(){}}}
+ const chars=[...w.z].filter(c=>!/[0-9]/.test(c)),size=chars.length>3?100:140;
+ let list=[],run=0;
+ const build=o=>{node.innerHTML='';run++;list=chars.map(ch=>{const d=el('div','');d.style.cssText='background:#fff;border:3px dashed #0070bd;border-radius:12px;touch-action:none';node.append(d);
+  return HanziWriter.create(d,ch,{width:size,height:size,padding:6,showCharacter:false,showOutline:o,strokeColor:'#14324a',drawingColor:'#e3002c',drawingWidth:24})})};
+ const chain=(method,o,end)=>{build(o);const id=run;const next=k=>{if(id!==run)return;if(k===list.length)return end&&end();
+  if(method==='quiz')list[k].quiz({showHintAfterMisses:2,onComplete:()=>next(k+1)});else list[k].animateCharacter({onComplete:()=>next(k+1)})};next(0)};
+ build(outline);
+ return{node,show:()=>chain('animate',true),trace:()=>chain('quiz',outline,done)};
+}
+function write(i,n){
+ const w=DATA[i].w[n];app.innerHTML='';
+ app.append(el('div',`<button id="x">Carte</button><span>✍️ De mémoire ${n+1}/10</span>`,'bar'),el('div',`${pic(w)}<p><b>${w.f}</b></p>${help(w)}`));
+ document.getElementById('x').onclick=home;
+ const msg=el('p','Écris le mot. Après 2 essais ratés, un indice apparaît.');
+ const box=writer(w,false,()=>{msg.innerHTML=`🎉 Bravo ! <b>${w.z}</b>`;say(w.z)});
+ const r=el('div','','row');
+ r.append(el('button','🔊 Écouter','',()=>say(w.z)),el('button','▶️ Voir le modèle','',box.show),el('button','Réessayer','',box.trace),el('button',n<9?'Mot suivant':'Terminer','',()=>n<9?write(i,n+1):home()));
+ app.append(msg,box.node,r);box.trace();say(w.z);
+}
+async function workshop(i){app.innerHTML='<p>Chargement des photos…</p>';await photos(DATA[i].w);write(i,0)}
+const STAGES=['👂 Écoute et trouve la photo','👀 Lis et trouve la photo','🐉 Le dragon : trouve les caractères'];
+function play(i,stage,n,score,list){
+ const w=list[n],words=DATA[i].w;app.innerHTML='';
+ app.append(el('div',`<button id="x">Carte</button><span>❤️ ${score}</span><span>${n+1}/10</span>`,'bar'),el('h2',STAGES[stage]));
+ document.getElementById('x').onclick=home;
+ if(stage==0)app.append(el('button','🔊 Réécouter','',()=>say(w.z)));
+ if(stage==1)app.append(el('div',w.z,'zh'));
+ if(stage==2)app.append(el('div',pic(w)));
+ const grid=el('div','','grid');grid.style.marginTop='12px';let done=false;
+ mix([w,...mix(words.filter(x=>x!==w)).slice(0,3)]).forEach(o=>{
+  const b=el('button',stage<2?pic(o):`<span class="zh">${o.z}</span>`,'',()=>{
+   if(done)return;done=true;const good=o===w;
+   b.classList.add(good?'ok':'no');right.classList.add('ok');say(w.z);
+   if(good)score++;
+   const next=el('button',good?'Bravo ! Continuer':'Continuer','',()=>{
+    if(n<9)return play(i,stage,n+1,score,list);
+    if(stage<2)return play(i,stage+1,0,score,mix(words));
+    result(i,score);
+   });
+   app.append(el('p',`<b>${w.z}</b> (${w.p}) : ${w.f}`),next);next.scrollIntoView({block:'nearest'});
+  });
+  if(o===w)var_right=b;grid.append(b);
+ });
+ const right=var_right;app.append(grid);
+ if(stage==0)say(w.z);
+}
+let var_right;
+function result(i,score){
+ app.innerHTML='';
+ const v=score>=27?3:score>=24?2:score>=21?1:0;
+ app.append(el('p',`❤️ ${score} bonnes réponses sur 30`));
+ if(v){save.s[i]=Math.max(save.s[i]||0,v);keep();app.append(el('h1','🎉 Station réussie !'),el('p','⭐'.repeat(v),'zh'),el('p',i<9?'La station suivante est ouverte.':'Tu as terminé cette station !'))}
+ else app.append(el('h1','Presque !'),el('p','Il faut 21 bonnes réponses. Revois les mots, puis réessaie.'),el('button','Revoir les mots','',()=>learn(i,0)));
+ const r=el('div','','row');r.append(el('button','Retour à la carte','',home));app.append(r);
+}
 home();
-</script>
+</script></body></html>
