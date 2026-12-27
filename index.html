@@ -78,14 +78,14 @@ function learn(i,n){
  c.onpointermove=e=>{if(!down)return;g.lineTo(...pos(e));g.strokeStyle='#e3002c';g.lineWidth=6;g.lineCap='round';g.stroke()};
  c.onpointerup=c.onpointerleave=()=>down=false;
  const r=el('div','','row');
- r.append(el('button','🔊 Écouter','',()=>say(w.z)),el('button','Effacer le tracé','',model),el('button',n<9?'Mot suivant':'Passer aux défis','',()=>n<9?learn(i,n+1):play(i,0,0,3,mix(DATA[i].w))));
+ r.append(el('button','🔊 Écouter','',()=>say(w.z)),el('button','Effacer le tracé','',model),el('button',n<9?'Mot suivant':'Passer aux défis','',()=>n<9?learn(i,n+1):play(i,0,0,0,mix(DATA[i].w))));
  app.append(el('p','✏️ Repasse sur les caractères avec ton doigt ou la souris :'),c,r);model();
  document.getElementById('x').onclick=home;say(w.z);
 }
 const STAGES=['👂 Écoute et trouve la photo','👀 Lis et trouve la photo','🐉 Le dragon : trouve les caractères'];
-function play(i,stage,n,hearts,list){
+function play(i,stage,n,score,list){
  const w=list[n],words=DATA[i].w;app.innerHTML='';
- app.append(el('div',`<button id="x">Carte</button><span>${'❤️'.repeat(hearts)}${'🤍'.repeat(3-hearts)}</span><span>${n+1}/10</span>`,'bar'),el('h2',STAGES[stage]));
+ app.append(el('div',`<button id="x">Carte</button><span>❤️ ${score}</span><span>${n+1}/10</span>`,'bar'),el('h2',STAGES[stage]));
  document.getElementById('x').onclick=home;
  if(stage==0)app.append(el('button','🔊 Réécouter','',()=>say(w.z)));
  if(stage==1)app.append(el('div',w.z,'zh'));
@@ -95,12 +95,11 @@ function play(i,stage,n,hearts,list){
   const b=el('button',stage<2?pic(o):`<span class="zh">${o.z}</span>`,'',()=>{
    if(done)return;done=true;const good=o===w;
    b.classList.add(good?'ok':'no');right.classList.add('ok');say(w.z);
-   if(!good)hearts--;
+   if(good)score++;
    const next=el('button',good?'Bravo ! Continuer':'Continuer','',()=>{
-    if(!hearts)return result(i,false,stage);
-    if(n<9)return play(i,stage,n+1,hearts,list);
-    if(stage<2)return play(i,stage+1,0,hearts,mix(words));
-    result(i,true,hearts);
+    if(n<9)return play(i,stage,n+1,score,list);
+    if(stage<2)return play(i,stage+1,0,score,mix(words));
+    result(i,score);
    });
    app.append(el('p',`<b>${w.z}</b> (${w.p}) : ${w.f}`),next);next.scrollIntoView({block:'nearest'});
   });
@@ -110,10 +109,12 @@ function play(i,stage,n,hearts,list){
  if(stage==0)say(w.z);
 }
 let var_right;
-function result(i,won,v){
+function result(i,score){
  app.innerHTML='';
- if(won){save.s[i]=Math.max(save.s[i]||0,v);keep();app.append(el('h1','🎉 Station réussie !'),el('p','⭐'.repeat(v),'zh'),el('p',i<9?'La station suivante est ouverte.':'Tu as terminé la ligne des 100 mots !'))}
- else app.append(el('h1','Plus de cœurs'),el('p','Revois les mots, puis réessaie. Tu vas y arriver.'),el('button','Revoir les mots','',()=>learn(i,0)));
+ const v=score>=27?3:score>=24?2:score>=21?1:0;
+ app.append(el('p',`❤️ ${score} bonnes réponses sur 30`));
+ if(v){save.s[i]=Math.max(save.s[i]||0,v);keep();app.append(el('h1','🎉 Station réussie !'),el('p','⭐'.repeat(v),'zh'),el('p',i<9?'La station suivante est ouverte.':'Tu as terminé la ligne des 100 mots !'))}
+ else app.append(el('h1','Presque !'),el('p','Il faut 21 bonnes réponses. Revois les mots, puis réessaie.'),el('button','Revoir les mots','',()=>learn(i,0)));
  const r=el('div','','row');r.append(el('button','Retour à la carte','',home));app.append(r);
 }
 home();
